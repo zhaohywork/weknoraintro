@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-themes="tokyo-night,dracula,nord,corporate-clean,catppuccin-mocha">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WeKnora 知识库平台深度分享</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" id="theme-link" href="assets/themes/tokyo-night.css">
+<link rel="stylesheet" href="assets/animations/animations.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tpl-weknora">
+<div class="deck">
+
+<!-- ═══════════════ PART 1: 开场 & 概述 (1–5) ═══════════════ -->
+
+<!-- 1. Cover -->
+<section class="slide center tc" data-title="封面">
+  <div data-fx="particle-burst" style="position:absolute;inset:0;pointer-events:none;z-index:0"></div>
+  <div>
+    <p class="kicker anim-fade-up" data-anim="fade-up">weknora · 知识库平台深度分享</p>
+    <h1 class="h1 anim-fade-up" data-anim="fade-up" style="margin-top:12px">WeKnora<br><span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">让文档会思考</span></h1>
+    <p class="lede mt-m anim-fade-up" data-anim="fade-up">腾讯开源 · 13.7K Star · MIT 协议 · RAG + Agent + Wiki 三合一知识平台</p>
+    <div class="speaker anim-fade-up" data-anim="fade-up" style="justify-content:center">
+      <div class="av"></div>
+      <div><b>技术分享</b><span>38 页 · 含案例讲解</span></div>
+    </div>
+    <div class="badge-row mt-m anim-fade-up" data-anim="fade-up">
+      <span class="tag tag-accent">RAG</span>
+      <span class="tag tag-accent">ReAct Agent</span>
+      <span class="tag tag-accent">Wiki 模式</span>
+      <span class="tag tag-accent">多租户</span>
+      <span class="tag tag-accent">GraphRAG</span>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#weknora #rag #opensource</span><span class="slide-number" data-current="1" data-total="38"></span></div>
+  <aside class="notes">
+    <p>大家好！欢迎来到今天的分享。今天我们要聊的，是<strong>腾讯开源的一个知识库平台——WeKnora</strong>。</p>
+    <p>先给大家一个直观印象：这个项目在 GitHub 上已经拿了<strong>13700 多个 Star</strong>，MIT 协议，可以随便商用。它的核心定位是什么？三个字——<strong>让文档会思考</strong>。</p>
+    <p>什么意思呢？传统知识库就是个"电子书架"，你把文档放进去，然后自己去翻。但 WeKnora 不一样——它把 RAG 问答、Agent 自主推理、还有 Wiki 自动生成，<strong>三种能力揉到了一起</strong>。上传文档之后，它不只是帮你找，还能帮你理解、推理、甚至自动写 Wiki。</p>
+    <p>今天的分享大概 <strong>60 分钟</strong>，我会从概念科普讲到技术架构，最后用一个<strong>虚拟仿真行业的真实案例</strong>来收尾。无论你是技术人员还是非技术同学，都能找到感兴趣的部分。好，我们开始吧！</p>
+  </aside>
+</section>
+
+<!-- 2. Agenda -->
+<section class="slide" data-title="目录">
+  <p class="kicker anim-fade-up" data-anim="fade-up">agenda.md</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">今天的路线图</h2>
+  <div class="stack mt-m anim-stagger-list" data-anim-target>
+    <div class="agenda-row"><span class="num">Part 1</span><span class="t">开场 & 概述：为什么需要知识库 + 什么是 RAG + WeKnora 是谁</span><span class="d">~5 min</span></div>
+    <div class="agenda-row"><span class="num">Part 2</span><span class="t">核心能力详解：三大引擎 · 知识管理 · 混合检索 · 多租户权限 · 用户权限演示</span><span class="d">~15 min</span></div>
+    <div class="agenda-row"><span class="num">Part 3</span><span class="t">生态 & 集成：LLM 全景 · 存储/IM · 多客户端 · MCP 协议 · 框架对比</span><span class="d">~8 min</span></div>
+    <div class="agenda-row"><span class="num">Part 4</span><span class="t">技术架构：系统分层 · 文档管线 · Agent 推理循环 · 知识图谱构建</span><span class="d">~6 min</span></div>
+    <div class="agenda-row"><span class="num">Part 5</span><span class="t">部署实战：部署总览 · Docker Compose · 配置向导 · 硬件选型</span><span class="d">~6 min</span></div>
+    <div class="agenda-row"><span class="num">Part 6</span><span class="t">🎯 案例讲解：虚拟仿真行业 × 船舶模拟器 · 产品线总览 · 问答演示 · 效果总结</span><span class="d">~15 min</span></div>
+    <div class="agenda-row"><span class="num">Part 7</span><span class="t">总结 & 资源 & Q&A</span><span class="d">~5 min</span></div>
+  </div>
+  <div class="deck-footer"><span class="mono">#agenda</span><span class="slide-number" data-current="2" data-total="38"></span></div>
+  <aside class="notes">
+    <p>这是今天的 <strong>7 个板块、39 页</strong>。前两块科普和功能介绍，适合所有人。中间三块偏技术——集成生态、架构、部署，工程师重点关注。最重磅的 <strong>Part 6 案例</strong>，展示虚拟仿真行业 × 船舶模拟器的四条产品线落地实践，以及问答案例截图演示。</p>
+    <p>节奏上前面稍快，把时间留给案例和 Q&A。好，我们直接进入正题。</p>
+  </aside>
+
+</section>
+
+<!-- 3. Why Knowledge Base -->
+<section class="slide" data-title="为什么需要知识库？">
+  <p class="kicker anim-fade-up" data-anim="fade-up">// the pain</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">文档在长，知识在流失。</h2>
+  <p class="lede mt-s anim-fade-up" data-anim="fade-up">一个典型知识工作者的日常——</p>
+  <div class="grid g3 mt-l anim-stagger-list" data-anim-target>
+    <div class="card card-accent">
+      <h4>🔍 找一份方案要 15 分钟</h4>
+      <p class="dim">飞书、Notion、本地硬盘、邮件附件…… 文档散落各处，搜不到 = 不存在。每次写新方案，70% 的时间在"找旧方案"。</p>
+      <span class="tag tag-bad mt-s">检索低效</span>
+    </div>
+    <div class="card card-accent">
+      <h4>👴 经验在"老人"脑子里</h4>
+      <p class="dim">新人上手 快速才能独立干活。"上次这个项目怎么报价的？"只能问老同事，老同事离职 = 知识永久丢失。</p>
+      <span class="tag tag-warn mt-s">知识孤岛</span>
+    </div>
+    <div class="card card-accent">
+      <h4>📄 文档是死的</h4>
+      <p class="dim">传统检索 = 关键词匹配。"船舶模拟器驾驶台配置"搜不到结果，因为文档里写的是"驾驶室控制台"。语义鸿沟无法跨越。</p>
+      <span class="tag tag-bad mt-s">语义盲区</span>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#pain-points</span><span class="slide-number" data-current="3" data-total="38"></span></div>
+  <aside class="notes">
+    <p>开场我们先对齐一个问题：<strong>为什么要搞知识库？</strong>三句话概括——文档散落各处、经验锁在人脑、传统搜索太傻。</p>
+    <p>第一个痛点每个人都经历过：在飞书搜一遍、Notion 搜一遍、微信文件搜一遍，最后发现那个方案在离职同事的本地硬盘里。<strong>搜不到的东西等于不存在。</strong></p>
+    <p>第二个更致命。一个干了 10 年的售前专家离职，带走的不仅是人，还有<strong>10 年积累的所有报价策略、客户偏好、踩坑经验</strong>。新人从零开始，公司为同样的问题反复交学费。</p>
+    <p>第三个是 AI 时代的核心问题：传统搜索只能做关键词匹配。<strong>你搜"驾驶台"，它找不到"控制台"</strong>。但在 RAG 的世界里，语义检索可以理解这两个词说的是同一件事。这就是我们接下来要讲的核心——RAG。</p>
+  </aside>
+</section>
+
+<!-- 4. What is RAG -->
+<section class="slide" data-title="什么是 RAG？">
+  <p class="kicker anim-fade-up" data-anim="fade-up">// concept</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">给大模型装上<span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">企业大脑</span></h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <p class="lede"><strong>RAG</strong> = Retrieval-Augmented Generation<br>检索增强生成。</p>
+      <p class="dim mt-m" style="line-height:1.9;font-size:15px">大模型就像一个<strong>博学但失忆的教授</strong>——他知道很多原理，但不知道你公司上周写了什么方案、报了多少钱。</p>
+      <p class="dim" style="line-height:1.9;font-size:15px">RAG 的做法很简单：<strong>提问之前，先去你的文档里找答案</strong>。找到最相关的内容，塞进 prompt 里，再让大模型基于这些材料回答。</p>
+      <div class="stack mt-m">
+        <span class="tag tag-accent">✅ 不用微调模型</span>
+        <span class="tag tag-accent">✅ 答案可溯源</span>
+        <span class="tag tag-accent">✅ 知识实时更新</span>
+        <span class="tag tag-accent">✅ 幻觉大幅降低</span>
+      </div>
+    </div>
+    <div class="card card-accent anim-fade-right" data-anim="fade-right" style="padding:28px">
+      <h4 style="margin-bottom:14px;font-family:var(--font-mono);color:var(--accent)">RAG 工作流</h4>
+      <div class="flow vertical">
+        <div class="node accent">👤 用户提问</div>
+        <div class="arrow">↓</div>
+        <div class="node">🔍 语义检索<br><span style="font-size:11px;color:var(--text-3)">从知识库找最相关文档</span></div>
+        <div class="arrow">↓</div>
+        <div class="node">📋 拼接上下文<br><span style="font-size:11px;color:var(--text-3)">文档片段 + 用户问题</span></div>
+        <div class="arrow">↓</div>
+        <div class="node accent">🤖 LLM 生成回答<br><span style="font-size:11px;color:var(--text-3)">基于材料 + 标注来源</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#rag #concept</span><span class="slide-number" data-current="4" data-total="38"></span></div>
+  <aside class="notes">
+    <p>这一页是给<strong>非技术同学</strong>准备的。我知道在座可能有人第一次听 RAG 这个词。我用一个比喻来解释——</p>
+    <p>大模型就像一个<strong>博学但失忆的教授</strong>。你问他量子力学，头头是道；你问他"我们公司上次那个船舶模拟器项目报了多少钱"，他一脸懵。因为他的知识截止到训练那天，不知道你公司的事。</p>
+    <p>RAG 怎么解决？很简单——<strong>提问之前，先翻一下你的文档</strong>。找到相关的几段内容，和你的问题一起丢给大模型："喏，根据这些材料来回答"。这样大模型就有了上下文，给出的答案还能<strong>标注出自哪份文档的哪一页</strong>。</p>
+    <p>三个核心好处：不用重新训练模型（省钱省时间）、答案可以溯源（不是凭空编的）、知识实时更新（文档更新了答案也跟着更新）。这就是 RAG 为什么成为企业知识库的<strong>标配方案</strong>。</p>
+  </aside>
+</section>
+
+<!-- 5. What is WeKnora -->
+<section class="slide" data-title="WeKnora 是什么？">
+  <p class="kicker anim-fade-up" data-anim="fade-up">// overview</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">WeKnora = RAG + Agent + Wiki</h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <div class="stat-row" style="justify-content:flex-start">
+        <div class="stat-item"><div class="big">13.7K</div><div class="lbl">GitHub Stars</div></div>
+        <div class="stat-item"><div class="big">MIT</div><div class="lbl">开源协议</div></div>
+        <div class="stat-item"><div class="big">20+</div><div class="lbl">LLM 支持</div></div>
+      </div>
+      <p class="lede mt-m">腾讯开源的新一代<strong>LLM 知识平台</strong>——把原始文档变成可查询的 RAG、可自主推理的 Agent、和可自我维护的 Wiki。</p>
+      <div class="stack mt-m">
+        <div class="tag tag-accent" style="font-size:13px">🧠 RAG 快速问答 — 基于检索的精准知识问答</div>
+        <div class="tag tag-accent" style="font-size:13px">🤖 ReAct Agent — 多步推理，自动编排工具和搜索</div>
+        <div class="tag tag-accent" style="font-size:13px">📖 Wiki 模式 — Agent 自动生成结构化知识库</div>
+      </div>
+    </div>
+    <div class="card card-accent anim-fade-right" data-anim="fade-right" style="padding:28px">
+      <h4 style="font-family:var(--font-mono);color:var(--accent-2);margin-bottom:14px">📍 项目坐标</h4>
+      <div class="stack">
+        <div class="pill pill-accent">github.com/Tencent/WeKnora</div>
+        <div class="pill pill-accent">weknora.weixin.qq.com</div>
+        <div class="pill">当前最新版本 v0.6.2 (2026-06-10)</div>
+        <div class="pill">Go + TypeScript + PostgreSQL</div>
+        <div class="pill">支持 Docker / K8s Helm / 离线部署</div>
+      </div>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#overview #weknora</span><span class="slide-number" data-current="5" data-total="38"></span></div>
+  <aside class="notes">
+    <p>好了，有了 RAG 的概念基础，我们来看看 WeKnora 到底是什么。</p>
+    <p>一句话：<strong>它是腾讯开源的一个 LLM 知识平台，把 RAG 问答、Agent 自主推理、Wiki 自动生成三种能力揉在一起</strong>。13.7K Star，MIT 协议——什么意思？你可以随便用、随便改、甚至打包进你自己的商业产品，不需要开源你的代码。</p>
+    <p>注意它的定位不是"又一个 RAG 框架"。它跟 RAGFlow、FastGPT、Dify 这些的区别在哪里？我们后面会专门对比。但最核心的差异是——<strong>它有 Agent 推理能力，还有一个独特的 Wiki 模式</strong>，Agent 会自动帮你从文档里提取、整理、生成结构化的 Wiki。这个后面会详细演示。</p>
+  </aside>
+</section>
+
+<!-- ═══════════════ PART 2: 核心能力详解 (6–16) ═══════════════ -->
+
+<!-- 6. Three Core Capabilities Overview -->
+<section class="slide" data-title="三大核心能力概览">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 1/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">三大引擎，一个平台</h2>
+  <div class="grid g3 mt-l anim-stagger-list" data-anim-target>
+    <div class="card card-accent" style="text-align:center;padding:32px 24px">
+      <div style="font-size:48px;margin-bottom:10px">🧠</div>
+      <h3>RAG 问答</h3>
+      <p class="dim" style="font-size:14px">日常知识检索的主力引擎。文档→切片→向量→检索→生成，答案可溯源到原文。</p>
+      <div class="badge-row mt-m"><span class="tag">混合检索</span><span class="tag">BM25+语义</span><span class="tag">来源标注</span></div>
+    </div>
+    <div class="card card-accent-2" style="text-align:center;padding:32px 24px">
+      <div style="font-size:48px;margin-bottom:10px">🤖</div>
+      <h3>ReAct Agent</h3>
+      <p class="dim" style="font-size:14px">Think → Act → Observe 循环，自主编排知识检索、MCP 工具和网页搜索，处理复杂多步任务。</p>
+      <div class="badge-row mt-m"><span class="tag">多步推理</span><span class="tag">工具调用</span><span class="tag">MCP</span></div>
+    </div>
+    <div class="card card-accent-3" style="text-align:center;padding:32px 24px">
+      <div style="font-size:48px;margin-bottom:10px">📖</div>
+      <h3>Wiki 模式</h3>
+      <p class="dim" style="font-size:14px">Agent 从原始文档自动提取、生成结构化 + 互联的 Markdown Wiki + 交互式知识图谱。</p>
+      <div class="badge-row mt-m"><span class="tag">自动生成</span><span class="tag">知识图谱</span><span class="tag">4万级文档</span></div>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#core-capabilities</span><span class="slide-number" data-current="6" data-total="38"></span></div>
+  <aside class="notes">
+    <p>WeKnora 的三大引擎，我快速过一下——</p>
+    <p><strong>第一个，RAG 问答</strong>。这是日常使用最多的模式。你问一个问题，它先去你的文档里检索最相关的内容，然后把材料喂给 LLM 生成答案，同时告诉你答案的<strong>出处</strong>。用的是混合检索——既有关键词匹配的 BM25，也有语义理解，还有知识图谱增强——三种策略互补。</p>
+    <p><strong>第二个，ReAct Agent</strong>。这个比单纯问答高级。它不是"搜一次→回答"，而是<strong>思考→行动→观察→再思考</strong> 的循环。比如你问"对比一下我们三个项目的投标报价"，Agent 会自己决定先去搜项目 A 的文件、再搜项目 B、再搜项目 C，最后汇总对比。中间可能还会去网页搜一下行业均价。整个过程是<strong>自动编排</strong>的。</p>
+    <p><strong>第三个，Wiki 模式</strong>。这最特别——你丢一堆文档进去，Agent 自动帮你<strong>生成一份结构化的 Wiki 知识库</strong>，还附带交互式知识图谱。比如你丢一本船舶模拟器技术手册进去，它自动给你整理出"驾驶台系统→导航雷达→IMO 规范要求"这样的知识结构。这个模式能支撑到 4 万篇文档的规模。我们后面案例部分会重点讲这个。</p>
+  </aside>
+</section>
+
+<!-- 7. RAG Q&A Workflow -->
+<section class="slide" data-title="RAG 快速问答">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 2/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">RAG 问答：五步出答案</h2>
+  <p class="lede anim-fade-up" data-anim="fade-up">从文档上传到精准回答，一条完整的流水线。</p>
+  <div class="steps mt-l anim-stagger-list" data-anim-target>
+    <div class="step"><div class="n">1</div><h4>文档解析</h4><p>PDF/Word/Excel/PPT<br>图片 OCR · 10+ 格式</p></div>
+    <div class="step"><div class="n">2</div><h4>智能分块</h4><p>自适应 3 层分块<br>段落/句子/短语</p></div>
+    <div class="step"><div class="n">3</div><h4>向量化</h4><p>Embedding 模型<br>文本→高维向量</p></div>
+    <div class="step"><div class="n">4</div><h4>混合检索</h4><p>BM25+语义+GraphRAG<br>多路召回+重排序</p></div>
+    <div class="step"><div class="n">5</div><h4>LLM 生成</h4><p>拼接上下文<br>可溯源回答</p></div>
+  </div>
+  <div class="card card-grad mt-l anim-fade-up" data-anim="fade-up" style="text-align:center;padding:20px">
+    <span class="mono" style="color:var(--accent)">📄 文档上传 → ✂️ 分块 → 🔢 向量 → 🔍 检索 → 🤖 回答</span>
+    <span style="margin-left:16px;color:var(--good);font-size:13px">全流程 100% 可追踪 ← Langfuse</span>
+  </div>
+  <div class="deck-footer"><span class="mono">#rag-workflow</span><span class="slide-number" data-current="7" data-total="38"></span></div>
+  <aside class="notes">
+    <p>这一页是工程同学会感兴趣的——RAG 的<strong>完整流水线</strong>，五步。</p>
+    <p>第一步<strong>文档解析</strong>：不管是 PDF、Word、Excel、PPT，甚至扫描件图片，都能自动解析。图片走 OCR，Markdown 保持格式，JSON 保留结构。</p>
+    <p>第二步<strong>智能分块</strong>：把长文档切成适合检索的小段，但切在哪很讲究——按段落边界切、按语义完整性切、父子分块保留上下文。WeKnora 有一个<strong>自适应 3 层分块策略</strong>，根据文档类型自动选最合适的方式，后面架构部分会细讲。</p>
+    <p>第三步<strong>向量化</strong>：用 Embedding 模型把这些文本块变成高维向量。向量之间的"距离"就代表了<strong>语义上的相似度</strong>。</p>
+    <p>第四步<strong>混合检索</strong>是关键——BM25 关键词匹配快、语义检索理解意图、GraphRAG 利用知识图谱发现间接关联。<strong>三种策略一起上</strong>，再跑一遍 Reranker 重新排序，确保最相关的东西排在前面。</p>
+    <p>第五步就是生成回答了。有意思的是，WeKnora 集成了 <strong>Langfuse</strong>，整个流程的每一步耗时、Token 用量、检索结果，都可以在 Langfuse 面板上看到。调试和优化特别方便。</p>
+  </aside>
+</section>
+
+<!-- 8. ReAct Agent -->
+<section class="slide" data-title="ReAct Agent 自主推理">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 3/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">Agent：不只搜一次，而是<em>边想边搜</em></h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <p class="lede">ReAct = <strong>Re</strong>asoning + <strong>Act</strong>ing。</p>
+      <p class="dim mt-s" style="line-height:1.9;font-size:14px">Agent 不是"搜一次文档→回答"，而是进入一个<strong>思考循环</strong>：分析问题 → 决定用什么工具（知识库检索/MCP 工具/网页搜索）→ 拿到结果 → 判断够不够 → 不够就再来一轮。</p>
+      <div class="stack mt-m">
+        <div class="tag tag-accent">🔧 内置工具：知识检索、文档读取、FAQ 匹配</div>
+        <div class="tag tag-accent">🔌 MCP 协议：自定义工具无限扩展</div>
+        <div class="tag tag-accent">🌐 网页搜索：DuckDuckGo / Bing / Google / 百度</div>
+      </div>
+    </div>
+    <div class="card card-accent anim-fade-right" data-anim="fade-right" style="padding:28px">
+      <h4 style="font-family:var(--font-mono);color:var(--accent);margin-bottom:14px">ReAct 循环</h4>
+      <div class="stack" style="font-family:var(--font-mono);font-size:13px;line-height:2;color:var(--text-2)">
+        <div>🧠 <span style="color:var(--accent)">Thought</span> "我需要先找船舶模拟器相关文档"</div>
+        <div>🔧 <span style="color:var(--accent-2)">Action</span> → 调用知识库检索工具</div>
+        <div>👁️ <span style="color:var(--accent-3)">Observe</span> "找到了 3 篇相关文档"</div>
+        <div>🧠 <span style="color:var(--accent)">Thought</span> "还不够，我需要查一下 IMO 规范"</div>
+        <div>🌐 <span style="color:var(--accent-2)">Action</span> → 调用 DuckDuckGo 搜索</div>
+        <div>👁️ <span style="color:var(--accent-3)">Observe</span> "找到了最新的 STCW 公约更新"</div>
+        <div>✅ <span style="color:var(--good)">Final</span> "现在可以给出完整答案了"</div>
+      </div>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#agent #react</span><span class="slide-number" data-current="8" data-total="38"></span></div>
+  <aside class="notes">
+    <p>这一页是 Agent 的核心原理——<strong>ReAct 循环</strong>。ReAct 这个词拆开：Reasoning（推理）+ Acting（执行）。</p>
+    <p>跟普通 RAG 的区别在哪？普通 RAG 是<strong>一锤子买卖</strong>——你问一个问题，它检索一次，生成答案，结束。但如果你的问题需要<strong>综合多份文档的信息</strong>，或者需要<strong>先查 A 再根据 A 的结果查 B</strong>，一步检索就不够了。</p>
+    <p>Agent 的做法是<strong>循环迭代</strong>。右边这个例子很清楚——先思考"我需要什么信息"，然后去知识库搜，拿到结果发现还不够，又去网页搜一下 IMO 规范，最终汇总。整个过程不用你手动操作，<strong>Agent 自己决策、自己编排</strong>。</p>
+    <p>而且它的工具可以<strong>无限扩展</strong>——通过 MCP 协议，你可以接入任何自定义工具，比如你们公司内部的 CRM 系统、报价系统、甚至是 Jenkins 发版。这使得 Agent 的能力边界<strong>几乎不受限</strong>。</p>
+  </aside>
+</section>
+
+<!-- 9. Wiki Mode -->
+<section class="slide" data-title="Wiki 模式">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 4/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">Wiki 模式：让 Agent 替你写知识库</h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <p class="lede">从<strong>"人工整理 Wiki"</strong>到<strong>"Agent 自动构建 Wiki"</strong>。</p>
+      <p class="dim mt-s" style="line-height:1.9;font-size:14px">传统 Wiki 靠人来写、来维护、来更新——成本极高。WeKnora 的 Wiki 模式反了过来：你丢一堆原始文档进去，<strong>Agent 自动阅读、提取实体和关系、生成结构化的 Markdown Wiki</strong>，并构建交互式知识图谱。</p>
+      <div class="stack mt-m">
+        <div class="tag tag-good">✅ 自动提取实体 & 关系</div>
+        <div class="tag tag-good">✅ 生成结构化 Markdown Wiki</div>
+        <div class="tag tag-good">✅ 交互式知识图谱可视化</div>
+        <div class="tag tag-good">✅ 支撑 4 万级文档量</div>
+      </div>
+    </div>
+    <div class="card card-accent anim-fade-right" data-anim="fade-right" style="padding:24px">
+      <h4 style="font-family:var(--font-mono);color:var(--accent);margin-bottom:12px">📖 自动生成的 Wiki 长什么样？</h4>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;font-size:12px;line-height:1.8;color:var(--text-2);font-family:var(--font-mono)">
+        <div style="color:var(--accent)"># 船舶模拟器驾驶台系统</div>
+        <div style="color:var(--text-3)">## 概述</div>
+        <div>驾驶台系统是船舶模拟器的核心...</div>
+        <div style="color:var(--text-3)">## 子组件</div>
+        <div>┣ 📡 导航雷达 → <span style="color:var(--accent-2)">IMO MSC.192(79)</span></div>
+        <div>┣ 🖥️ ECDIS → <span style="color:var(--accent-2)">IHO S-52/S-57</span></div>
+        <div>┣ ⚓ 舵机控制 → <span style="color:var(--accent-2)">CCS 规范 §4.3</span></div>
+        <div>┗ 🗺️ AIS → <span style="color:var(--accent-2)">ITU-R M.1371</span></div>
+        <div style="color:var(--text-3)">## 相关规范</div>
+        <div>• STCW 公约 A-VIII/2</div>
+        <div>• DNV-ST-0033</div>
+        <div style="margin-top:8px;color:var(--accent)">🔗 关联到: 导航系统 → 雷达 → GMDSS</div>
+      </div>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#wiki-mode</span><span class="slide-number" data-current="9" data-total="38"></span></div>
+  <aside class="notes">
+    <p>Wiki 模式是 WeKnora <strong>最独特的差异化能力</strong>。我特别想展开讲。</p>
+    <p>大家都有这样的体验：公司搞了一个 Wiki 或者 Confluence，一开始很积极，三个月之后就没人更新了。为什么？因为<strong>整理 Wiki 太费人了</strong>——要把一份技术文档里的知识点摘出来、归好类、建好链接、保持更新。没有全职的知识管理岗根本做不好。</p>
+    <p>WeKnora 的思路是把这件事<strong>交给 Agent 来做</strong>。你不需要手动整理，只需要把文档丢进去。Agent 会自动：识别文档里的关键实体（比如"导航雷达"）、提取实体之间的关系（比如"导航雷达 遵循 IMO MSC.192 标准"）、生成结构化的 Markdown Wiki、还附带一张交互式知识图谱让你可以点来点去探索。</p>
+    <p>右边这个例子就是我模拟的一个船舶模拟器场景——Agent 自动把驾驶台系统拆成了子组件，每个子组件关联到了对应的国际规范，还建了知识图谱链接。这个能力在<strong>法规密集、标准繁多的行业</strong>特别有价值。我们会在案例部分看到真实的落地效果。</p>
+  </aside>
+</section>
+
+<!-- 10. Knowledge Management -->
+<section class="slide" data-title="知识管理能力">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 5/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">不止问答，更是一套知识管理平台</h2>
+  <div class="feat-grid mt-l anim-stagger-list" data-anim-target>
+    <div class="feat-item"><div class="icon">📚</div><div><h4>三种知识库类型</h4><p>FAQ 库（问答对）+ 文档库（全文检索）+ Wiki 库（自动生成）</p></div></div>
+    <div class="feat-item"><div class="icon">📁</div><div><h4>文件夹 & 标签</h4><p>多层目录组织 · 标签分类 · 跨知识库文档移动</p></div></div>
+    <div class="feat-item"><div class="icon">🔗</div><div><h4>URL 导入</h4><p>输入链接直接导入网页内容，自动解析正文</p></div></div>
+    <div class="feat-item"><div class="icon">📋</div><div><h4>批量操作</h4><p>拖拽框选多文档 · 批量移动 · 批量删除 · 批量重解析</p></div></div>
+    <div class="feat-item"><div class="icon">🔄</div><div><h4>文档重解析</h4><p>原文档更新后一键重新解析，知识库自动同步</p></div></div>
+    <div class="feat-item"><div class="icon">🧪</div><div><h4>端到端测试</h4><p>全流程可视化测评 · BLEU/ROUGE 指标 · 持续优化检索质量</p></div></div>
+  </div>
+  <div class="deck-footer"><span class="mono">#knowledge-management</span><span class="slide-number" data-current="10" data-total="38"></span></div>
+  <aside class="notes">
+    <p>刚才讲的是三大引擎，现在说一下 WeKnora 作为<strong>知识管理平台</strong>的日常能力。六个维度快速过一下。</p>
+    <p>第一，三种知识库类型——FAQ 库适合高频固定问答，文档库适合全文检索，Wiki 库就是从文档自动生成的。三种类型可以<strong>共存、互通</strong>。</p>
+    <p>第二，文件夹加标签的组织方式，跟你在操作系统里管理文件一样直观。第三，URL 导入——看到一篇好文章，直接把链接贴进来，系统自动抓取正文入库。</p>
+    <p>第四和第五是对运维很友好的功能：批量操作支持拖拽框选多文档一起处理，重解析功能让你源文档更新后一键同步，不用删除重新上传。</p>
+    <p>最后一个<strong>端到端测试</strong>对质量要求高的团队特别重要——你可以设置测试问题，系统自动跑一遍所有问题，计算 BLEU 和 ROUGE 指标。每次调整分块策略或更换 Embedding 模型后跑一下，<strong>就知道质量是变好了还是变差了</strong>。</p>
+  </aside>
+</section>
+
+<!-- 11. Document Formats -->
+<section class="slide" data-title="文档格式全覆盖">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 6/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">10+ 文档格式，一网打尽</h2>
+  <div class="grid g4 mt-l anim-stagger-list" data-anim-target>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">📄</div><h4>PDF</h4><p class="dim2">含扫描件 OCR</p></div>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">📝</div><h4>Word</h4><p class="dim2">.docx / .doc</p></div>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">📊</div><h4>Excel</h4><p class="dim2">.xlsx / .csv</p></div>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">📽️</div><h4>PPT</h4><p class="dim2">.pptx 演示文稿</p></div>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">🖼️</div><h4>图片</h4><p class="dim2">OCR 文字识别</p></div>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">📝</div><h4>Markdown</h4><p class="dim2">保持格式结构</p></div>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">📋</div><h4>CSV</h4><p class="dim2">结构化数据</p></div>
+    <div class="card" style="text-align:center;padding:24px"><div style="font-size:36px">🌐</div><h4>HTML</h4><p class="dim2">网页抓取入库</p></div>
+  </div>
+  <p class="lede mt-l tc anim-fade-up" data-anim="fade-up">还有 <span class="mono">JSON</span> · 飞书文档 · Notion 页面 · 语雀知识库 → 全部原生支持</p>
+  <div class="deck-footer"><span class="mono">#document-formats</span><span class="slide-number" data-current="11" data-total="38"></span></div>
+  <aside class="notes">
+    <p>文档格式支持这一页就不展开讲太多，重点是三个字：<strong>全覆盖</strong>。</p>
+    <p>常见的 PDF、Word、Excel、PPT、Markdown、图片 OCR、CSV、HTML 都在原生支持范围内。值得强调的是<strong>图片 OCR</strong>——很多老文档是扫描件，WeKnora 的 OCR 识别后可以直接参与语义检索。</p>
+    <p>还有一个<strong>对团队协作特别实用的点</strong>：飞书文档、Notion、语雀可以自动同步。写在这三个平台上的文档，不用手动导出导入，设置一次之后就<strong>自动增量同步</strong>。这意味着你可以继续用飞书写周报，WeKnora 在后台自动把内容收进来。</p>
+  </aside>
+</section>
+
+<!-- 12. Hybrid Search Strategy -->
+<section class="slide" data-title="混合检索策略">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 7/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">三种检索，一网捞尽</h2>
+  <div class="grid g3 mt-l anim-stagger-list" data-anim-target>
+    <div class="card card-accent" style="padding:28px">
+      <h4>🔤 BM25 关键词</h4>
+      <p class="dim" style="font-size:14px;line-height:1.8">经典的 TF-IDF 变体，对<strong>精确匹配</strong>效果最好——型号、编号、人名、地名。不会漏掉"ABB-2026"这类硬查询。</p>
+      <span class="tag mt-s">倒排索引</span><span class="tag">Elasticsearch</span>
+    </div>
+    <div class="card card-accent-2" style="padding:28px">
+      <h4>🧠 稠密语义检索</h4>
+      <p class="dim" style="font-size:14px;line-height:1.8">Embedding 向量 + <strong>HNSW 索引</strong>（1024维 pgvector），理解"驾驶台"≈"控制台"的语义相似性。</p>
+      <span class="tag mt-s">pgvector HNSW</span><span class="tag">Cosine Similarity</span>
+    </div>
+    <div class="card card-accent-3" style="padding:28px">
+      <h4>🕸️ GraphRAG</h4>
+      <p class="dim" style="font-size:14px;line-height:1.8">知识图谱增强检索——通过<strong>实体关系</strong>发现间接关联。"导航雷达"→"GMDSS 系统"→"遇险通信"。</p>
+      <span class="tag mt-s">Neo4j</span><span class="tag">实体关系</span>
+    </div>
+  </div>
+  <div class="card card-grad mt-l tc anim-fade-up" data-anim="fade-up">
+    <span class="mono" style="font-size:14px">🔍 多路召回 → 🎯 Reranker 重排序 → ✨ Top-K 结果 → 🤖 LLM 生成</span>
+  </div>
+  <div class="deck-footer"><span class="mono">#hybrid-search #graphrag #hnsw</span><span class="slide-number" data-current="12" data-total="38"></span></div>
+  <aside class="notes">
+    <p>检索是 RAG 的<strong>心脏</strong>。检索质量直接决定了回答质量。WeKnora 用了<strong>三路混合检索</strong>的策略。</p>
+    <p><strong>第一路，BM25 关键词</strong>。这看起来有点"复古"，但其实至关重要。当用户搜"ABB-2026 型导航雷达"这种精确型号时，语义检索反而可能把它和"ABB-2025"搞混，而 BM25 的精确匹配最可靠。所以不要觉得有了语义检索就不要关键词了，两者互补。</p>
+    <p><strong>第二路，稠密语义检索</strong>。基于 Embedding 向量，理解语义相似性。用了 pgvector 的 HNSW 索引，1024 维——这是 v0.6.2 新加的，检索速度比传统 IVF 索引快很多。</p>
+    <p><strong>第三路，GraphRAG</strong>。这是最独特的一路。传统检索只看"文本像不像"，GraphRAG 看的是"实体之间有没有关系"。比如文档 A 讲导航雷达、文档 B 讲 GMDSS 遇险通信系统，文本内容看起来完全不一样，但知识图谱知道这两者是关联的——因为雷达是 GMDSS 的组成部分。这就是<strong>间接关联发现</strong>的能力。</p>
+    <p>三路召回之后，再跑一个 Reranker 模型重新排序，挑最相关的 Top-K 丢给大模型。这套组合拳的效果比单纯扫向量库要好得多。</p>
+  </aside>
+</section>
+
+
+<!-- 14. Multi-Tenant RBAC -->
+<section class="slide" data-title="多租户 RBAC 权限">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 8/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">四级角色，精细管控</h2>
+  <div class="grid g4 mt-l anim-stagger-list" data-anim-target>
+    <div class="card card-accent" style="text-align:center;padding:28px">
+      <div style="font-size:40px">👑</div>
+      <h3>Owner</h3>
+      <p class="dim" style="font-size:13px">租户所有者<br>拥有所有权限<br>可删除租户</p>
+    </div>
+    <div class="card card-accent-2" style="text-align:center;padding:28px">
+      <div style="font-size:40px">🔧</div>
+      <h3>Admin</h3>
+      <p class="dim" style="font-size:13px">管理员<br>管理用户 & 知识库<br>配置系统参数</p>
+    </div>
+    <div class="card" style="text-align:center;padding:28px">
+      <div style="font-size:40px">✏️</div>
+      <h3>Contributor</h3>
+      <p class="dim" style="font-size:13px">贡献者<br>上传文档 · 编辑 FAQ<br>管理自己的知识库</p>
+    </div>
+    <div class="card" style="text-align:center;padding:28px">
+      <div style="font-size:40px">👀</div>
+      <h3>Viewer</h3>
+      <p class="dim" style="font-size:13px">查看者<br>仅能提问和检索<br>不能修改内容</p>
+    </div>
+  </div>
+  <div class="card card-grad mt-l tc anim-fade-up" data-anim="fade-up">
+    <div class="row" style="justify-content:center;gap:28px">
+      <span>🔐 AES-256-GCM 密钥加密</span>
+      <span>📋 每租户独立审计日志</span>
+      <span>🚫 SSRF 防护 + Agent 沙箱</span>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#rbac #multi-tenant #security</span><span class="slide-number" data-current="13" data-total="38"></span></div>
+  <aside class="notes">
+    <p>多租户和权限是企业级平台的基本要求。<strong>v0.6.0 开始</strong>，WeKnora 正式上线了这个能力。</p>
+    <p>四级角色矩阵：Owner 是最高权限，可以删租户；Admin 管用户和系统配置；Contributor 可以上传和管理自己的知识库；Viewer 只能查和问。这个分级很实用——比如你们公司有多个产品线，<strong>每条产品线可以有自己的租户空间</strong>，A 产品线的文档 B 产品线的人看不到。</p>
+    <p>安全侧也跟上了：AES-256-GCM 加密、gRPC TLS 传输加密、SSRF 防护、Agent 沙箱隔离。还有审计日志——谁在什么时候访问了哪个知识库、问了什么问题，<strong>全部可追溯</strong>。这对合规要求高的行业（比如金融、军工、医疗）非常重要。</p>
+    <p>在我们的案例里，五条产品线就分别建了五个租户空间，互相隔离但又能做跨库检索。后面会细讲。</p>
+  </aside>
+</section>
+
+<!-- 用户权限 ① -->
+<section class="slide" data-title="用户权限①">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 9/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">用户权限 · 共享空间管理（一）</h2>
+  <div class="row mt-s anim-fade-up" data-anim="fade-up" style="justify-content:center;align-items:flex-start;gap:18px;height:72%">
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/01创建共享空间.jpg" alt="创建共享空间" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">创建共享空间</p>
+    </div>
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/02共享空间设置.jpg" alt="共享空间设置" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">共享空间设置</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#user-permission</span><span class="slide-number" data-current="14" data-total="38"></span></div>
+  <aside class="notes"><p>用户权限第一页，展示创建共享空间和空间设置界面。所有图片完整显示。</p></aside>
+</section>
+
+<!-- 用户权限 ② -->
+<section class="slide" data-title="用户权限②">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 10/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">用户权限 · 共享空间管理（二）</h2>
+  <div class="row mt-s anim-fade-up" data-anim="fade-up" style="justify-content:center;align-items:flex-start;gap:18px;height:72%">
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/03共享空间分享-分享链接.jpg" alt="分享链接" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">分享链接</p>
+    </div>
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/04共享空间分享-添加成员.jpg" alt="添加成员" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">添加成员</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#user-permission</span><span class="slide-number" data-current="15" data-total="38"></span></div>
+  <aside class="notes"><p>用户权限第二页，展示分享链接和添加成员功能。</p></aside>
+</section>
+
+<!-- 用户权限 ③ -->
+<section class="slide" data-title="用户权限③">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 11/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">用户权限 · 共享空间管理（三）</h2>
+  <div class="row mt-s anim-fade-up" data-anim="fade-up" style="justify-content:center;align-items:flex-start;gap:18px;height:72%">
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/05共享空间分享-权限设置.jpg" alt="权限设置" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">权限设置</p>
+    </div>
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/00共享空间.jpg" alt="共享空间概览" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">共享空间概览</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#user-permission</span><span class="slide-number" data-current="16" data-total="38"></span></div>
+  <aside class="notes"><p>用户权限第三页，展示权限设置和共享空间概览。WeKnora 支持四级角色矩阵——Owner、Admin、Contributor、Viewer，权限粒度精细。</p></aside>
+</section>
+
+
+
+<!-- 16. Recommended Questions & Multi-turn -->
+<section class="slide" data-title="推荐问题 & 多轮对话">
+  <p class="kicker anim-fade-up" data-anim="fade-up">core · 12/12</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">让知识库主动"引导"用户</h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="card card-accent anim-fade-left" data-anim="fade-left" style="padding:28px">
+      <h3>💡 智能推荐问题</h3>
+      <p class="dim" style="line-height:1.8;font-size:14px">基于知识库内容，<strong>自动生成推荐问题</strong>。用户打开页面不用自己想"该问什么"，系统已经把高频问题列好了。</p>
+      <div class="stack mt-s">
+        <div class="pill pill-accent">"船舶模拟器驾驶台有哪些核心组件？"</div>
+        <div class="pill">"IMO 对导航雷达的最新规范是什么？"</div>
+        <div class="pill">"STCW 公约对模拟器训练的最低要求？"</div>
+        <div class="pill">"CCS 和 DNV 在模拟器认证上的区别？"</div>
+      </div>
+    </div>
+    <div class="card card-accent-2 anim-fade-right" data-anim="fade-right" style="padding:28px">
+      <h3>💬 多轮对话</h3>
+      <p class="dim" style="line-height:1.8;font-size:14px">上下文感知的<strong>连续提问</strong>，就像跟一个懂行的同事聊天一样自然。</p>
+      <div class="stack mt-s" style="font-family:var(--font-mono);font-size:12px;color:var(--text-2);line-height:2">
+        <div>👤 "散货船的模拟器需要哪些主要系统？"</div>
+        <div>🤖 "至少需要：驾驶台系统、货控系统、机舱模拟..."</div>
+        <div style="margin-left:16px;color:var(--accent)">👤 "驾驶台系统大概多少钱？"</div>
+        <div style="margin-left:16px;color:var(--accent-2)">🤖 "根据历史报价数据，驾驶台系统的价格区间..."</div>
+        <div style="margin-left:32px;color:var(--accent-3)">👤 "那如果加一套 LNG 货控呢？"</div>
+        <div style="margin-left:32px;color:var(--accent-3)">🤖 "LNG 货控系统通常需要额外..."</div>
+      </div>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#recommendations #multiturn</span><span class="slide-number" data-current="17" data-total="38"></span></div>
+  <aside class="notes">
+    <p>核心能力最后一页，讲两个<strong>用户体验利器</strong>。</p>
+    <p>第一个是智能推荐问题。很多知识库上线后面临一个尴尬：<strong>用户不知道该怎么问</strong>。他打开页面，看到一个空的搜索框，不知道从何下手。WeKnora 的做法是分析知识库的内容，自动生成推荐问题，展示在输入框下面。用户点一下就能开始对话。这大大降低了使用门槛，特别是对<strong>非技术用户</strong>。</p>
+    <p>第二个是多轮对话。它不只是"问答对"那种一次性的——它能理解<strong>上下文</strong>。比如你先问"驾驶台有哪些系统"，然后追问"大概多少钱"，系统知道你在问驾驶台的价格，不是重新开始。右边这个对话链，从散货船系统问到驾驶台价格再到 LNG 货控，全部在同一个上下文中。这个体验跟跟老同事聊天差不多。而且每一轮回答都可以溯源——知道是从哪份文档的哪部分来的。</p>
+  </aside>
+</section>
+<!-- ═══════════════ PART 3: 生态 & 集成 (17–23) ═══════════════ -->
+
+<!-- 17. LLM Ecosystem -->
+<section class="slide" data-title="LLM 生态全景">
+  <p class="kicker anim-fade-up" data-anim="fade-up">ecosystem · 1/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">20+ 大模型，自由选择</h2>
+  <p class="lede anim-fade-up" data-anim="fade-up">不绑定任何一家厂商——本地、云端、国产、海外，全支持。</p>
+  <div class="logo-cloud mt-l anim-stagger-list" data-anim-target>
+    <span class="logo-chip hl">OpenAI (GPT-4o/o3)</span>
+    <span class="logo-chip hl">Anthropic Claude</span>
+    <span class="logo-chip hl">DeepSeek</span>
+    <span class="logo-chip hl">通义千问</span>
+    <span class="logo-chip">智谱 GLM</span>
+    <span class="logo-chip">腾讯混元</span>
+    <span class="logo-chip">字节豆包</span>
+    <span class="logo-chip">Gemini</span>
+    <span class="logo-chip">MiniMax</span>
+    <span class="logo-chip">NVIDIA</span>
+    <span class="logo-chip">Azure OpenAI</span>
+    <span class="logo-chip hl">Ollama (本地)</span>
+    <span class="logo-chip">月之暗面</span>
+    <span class="logo-chip">百川</span>
+    <span class="logo-chip">零一万物</span>
+    <span class="logo-chip">Cohere</span>
+    <span class="logo-chip">Mistral</span>
+    <span class="logo-chip">Groq</span>
+    <span class="logo-chip">vLLM</span>
+    <span class="logo-chip">OpenRouter</span>
+  </div>
+  <div class="card card-grad mt-l tc anim-fade-up" data-anim="fade-up">
+    <p style="margin:0;font-size:14px">💡 <strong>混合使用</strong>：闲聊用本地 Ollama（免费）· 复杂推理用 Claude（强）· 中文场景用 DeepSeek/通义千问（准）</p>
+  </div>
+  <div class="deck-footer"><span class="mono">#llm-ecosystem</span><span class="slide-number" data-current="18" data-total="38"></span></div>
+  <aside class="notes">
+    <p>进入生态集成的部分。WeKnora 第一个大亮点就是<strong>不绑定任何 LLM 厂商</strong>。</p>
+    <p>OpenAI、Claude、DeepSeek、通义千问、混元、豆包、Gemini……你能叫得上名字的，基本都支持。重点是还支持 <strong>Ollama 本地部署</strong>——这就意味着你可以完全离线跑，数据不出企业，零 API 费用。对数据安全要求高的场景，这是个杀手级特性。</p>
+    <p>而且可以<strong>混合使用</strong>。比如日常 FAQ 用本地的 Ollama（免费、速度快），复杂推理任务路由到 Claude（能力强），中文场景用 DeepSeek 或通义千问（中文理解准）。WeKnora 支持在系统里同时配置多个模型，按场景切换。这个灵活性对成本控制很有帮助。</p>
+  </aside>
+</section>
+
+
+<!-- 19. Storage & IM -->
+<section class="slide" data-title="对象存储 & IM 通道">
+  <p class="kicker anim-fade-up" data-anim="fade-up">ecosystem · 2/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">存哪里？发到哪？你定。</h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <h3 style="color:var(--accent)">💾 对象存储</h3>
+      <div class="logo-cloud mt-m">
+        <span class="logo-chip hl">Local 本地</span>
+        <span class="logo-chip hl">MinIO</span>
+        <span class="logo-chip">AWS S3</span>
+        <span class="logo-chip">火山引擎 TOS</span>
+        <span class="logo-chip">阿里云 OSS</span>
+        <span class="logo-chip">华为云 OBS</span>
+        <span class="logo-chip">兼容 S3 API</span>
+      </div>
+      <p class="dim mt-s" style="font-size:13px">本地存储零成本起步 · MinIO 自建 S3 兼容 · 各云平台原生对接</p>
+    </div>
+    <div class="anim-fade-right" data-anim="fade-right">
+      <h3 style="color:var(--accent-2)">💬 IM 通道</h3>
+      <div class="logo-cloud mt-m">
+        <span class="logo-chip hl">企业微信</span>
+        <span class="logo-chip hl">飞书</span>
+        <span class="logo-chip hl">Slack</span>
+        <span class="logo-chip">Telegram</span>
+        <span class="logo-chip">钉钉</span>
+        <span class="logo-chip">Mattermost</span>
+        <span class="logo-chip">微信</span>
+      </div>
+      <p class="dim mt-s" style="font-size:13px">用户在 IM 里 @机器人直接提问 → 知识库自动回答 → 无需打开新页面</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#storage #im-integration</span><span class="slide-number" data-current="19" data-total="38"></span></div>
+  <aside class="notes">
+    <p>存储和 IM 集成一页带过。对象存储支持从本地文件到 MinIO 到各家云厂商的 OSS，S3 兼容协议基本通吃。选 Local 模式零成本起步。</p>
+    <p>IM 通道的集成更值得讲——企微、飞书、Slack、Telegram、钉钉、微信，一共 7 种。用户在 IM 群里 @机器人，直接提问，知识库自动回答。他们不需要打开一个新的 Web 页面，不需要注册账号，不需要学习怎么用——<strong>在他们最熟悉的聊天工具里就能用</strong>。这个"零门槛接入"在企业落地中极其关键。</p>
+  </aside>
+</section>
+
+<!-- 20. All-platform Clients -->
+<section class="slide" data-title="全平台客户端">
+  <p class="kicker anim-fade-up" data-anim="fade-up">ecosystem · 3/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">多种方式访问你的知识库</h2>
+  <div class="grid g3 mt-m anim-stagger-list" data-anim-target style="gap:20px">
+    <div class="card card-accent" style="text-align:center;padding:28px 20px">
+      <div style="font-size:40px;margin-bottom:2px">🖥️</div>
+      <h4 style="font-size:18px">Web UI</h4>
+      <p class="dim2" style="font-size:12px;margin:2px 0">全功能管理后台 · 可视化管理 & 对话</p>
+      <span class="tag tag-accent" style="font-size:10px">主要入口</span>
+    </div>
+    <div class="card card-accent-2" style="text-align:center;padding:28px 20px">
+      <div style="font-size:40px;margin-bottom:2px">🔌</div>
+      <h4 style="font-size:18px">RESTful API</h4>
+      <p class="dim2" style="font-size:12px;margin:2px 0">完整 REST API · Swagger 文档齐全</p>
+      <span class="tag tag-accent" style="font-size:10px">系统集成</span>
+    </div>
+    <div class="card" style="text-align:center;padding:28px 20px">
+      <div style="font-size:40px;margin-bottom:2px">⌨️</div>
+      <h4 style="font-size:18px">CLI</h4>
+      <p class="dim2" style="font-size:12px;margin:2px 0">weknora 命令行 · 脚本自动化</p>
+      <span class="tag" style="font-size:10px">开发者</span>
+    </div>
+  </div>
+  <div class="row mt-m anim-fade-up" data-anim="fade-up" style="justify-content:center;gap:20px">
+    <div class="card" style="text-align:center;padding:22px 30px;min-width:220px">
+      <div style="font-size:34px;margin-bottom:2px">🎮</div>
+      <h4 style="font-size:16px">Unity3D</h4>
+      <p class="dim2" style="font-size:11px;margin:2px 0">仿真可视化前端接入</p>
+      <span class="tag" style="font-size:10px">3D 客户端</span>
+    </div>
+    <div class="card" style="text-align:center;padding:22px 30px;min-width:220px">
+      <div style="font-size:34px;margin-bottom:2px">🖼️</div>
+      <h4 style="font-size:16px">QT</h4>
+      <p class="dim2" style="font-size:11px;margin:2px 0">跨平台桌面客户端</p>
+      <span class="tag" style="font-size:10px">桌面客户端</span>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#clients #api #cli #unity3d #qt</span><span class="slide-number" data-current="20" data-total="38"></span></div>
+  <aside class="notes">
+    <p>WeKnora 支持多种访问方式。Web UI 是全功能管理后台，日常用户和管理员的主要入口。RESTful API 可以对接你们自己的系统——CRM、工单系统、内部门户。CLI 给开发者用，支持脚本自动化和批量操作。</p>
+    <p>另外还支持 Unity3D 作为仿真可视化前端接入，以及 QT 跨平台桌面客户端——这对于虚拟仿真行业来说特别实用，可以直接在仿真环境里调用知识库。</p>
+  </aside>
+</section>
+
+<!-- 21. MCP Protocol -->
+<section class="slide" data-title="MCP 协议 & 工具扩展">
+  <p class="kicker anim-fade-up" data-anim="fade-up">ecosystem · 4/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">MCP：Agent 的<em>万能接口</em></h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <p class="lede"><strong>MCP</strong> = Model Context Protocol。<br>Anthropic 提出的开放标准，让 AI 模型能安全地调用外部工具和数据源。</p>
+      <p class="dim mt-s" style="line-height:1.9;font-size:14px">WeKnora 完整支持 MCP 协议，意味着 Agent 可以：</p>
+      <div class="stack mt-m">
+        <div class="tag tag-accent">🔧 调用你的 CRM 查客户信息</div>
+        <div class="tag tag-accent">💰 对接公司内部的报价系统</div>
+        <div class="tag tag-accent">📊 执行 SQL 查询业务数据库</div>
+        <div class="tag tag-accent">🚀 触发 CI/CD 流水线</div>
+        <div class="tag tag-accent">📧 发送邮件或创建工单</div>
+      </div>
+    </div>
+    <div class="card card-accent anim-fade-right" data-anim="fade-right" style="padding:24px">
+      <h4 style="font-family:var(--font-mono);color:var(--accent);margin-bottom:14px">MCP 工具链示意</h4>
+      <div class="flow vertical">
+        <div class="node accent">🤖 Agent 决策</div>
+        <div class="arrow">↓</div>
+        <div class="node">🔌 MCP Server<br><span style="font-size:11px;color:var(--text-3)">标准协议层</span></div>
+        <div class="arrow">↓</div>
+        <div class="grid g3" style="width:100%">
+          <div class="node" style="font-size:11px">CRM 系统</div>
+          <div class="node" style="font-size:11px">报价引擎</div>
+          <div class="node" style="font-size:11px">业务 DB</div>
+        </div>
+      </div>
+      <p class="dim mt-s" style="font-size:11px;text-align:center">MCP 是开放标准——任何实现 MCP 协议的工具都能即插即用</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#mcp #tools #agent</span><span class="slide-number" data-current="21" data-total="38"></span></div>
+  <aside class="notes">
+    <p>MCP 协议值得单独讲一页。它是 Anthropic 提出的一个开放标准——Model Context Protocol——你可以把它理解成"AI 时代的 USB 接口"。以前你要让 AI 访问一个新系统，需要单独开发一个插件。现在只要那个系统实现了 MCP 协议，插上就能用。</p>
+    <p>WeKnora 在 v0.4.0 就支持了 MCP——Agent 可以调用任何实现了 MCP 协议的工具。这意味着它的能力边界<strong>不是 WeKnora 决定的，而是你可以无限扩展的</strong>。你想让 Agent 查 CRM、调报价系统、执行 SQL、触发 CI/CD——只要接上对应的 MCP Server，它就能做到。</p>
+    <p>在我们的案例里，这点特别有用。报价知识库如果只查历史报价意义不大，但如果能通过 MCP 实时查询供应商最新报价，就能给出真正有时效性的建议。这个后面会讲到。</p>
+  </aside>
+</section>
+
+<!-- 23. Framework Comparison -->
+<section class="slide" data-title="与同类框架对比">
+  <p class="kicker anim-fade-up" data-anim="fade-up">ecosystem · 5/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">WeKnora 在 RAG 版图中的位置</h2>
+  <table class="tbl mt-l anim-fade-up" data-anim="fade-up">
+    <tr><th>能力维度</th><th style="color:var(--accent)">WeKnora</th><th>RAGFlow</th><th>FastGPT</th><th>MaxKB</th><th>Dify</th></tr>
+    <tr class="hl"><td><strong>RAG 问答</strong></td><td class="chk">✅ 混合检索</td><td class="chk">✅ 表格强</td><td class="chk">✅ 工作流</td><td class="chk">✅ 简单</td><td class="chk">✅ 应用工厂</td></tr>
+    <tr><td><strong>Agent 推理</strong></td><td class="chk">✅ ReAct + MCP</td><td class="no">❌ 有限</td><td class="chk">✅ 可视化</td><td class="no">❌ 无</td><td class="chk">✅ Chatflow</td></tr>
+    <tr class="hl"><td><strong>Wiki 自动生成</strong></td><td class="chk">✅ 独有</td><td class="no">❌</td><td class="no">❌</td><td class="no">❌</td><td class="no">❌</td></tr>
+    <tr><td><strong>知识图谱</strong></td><td class="chk">✅ GraphRAG+Neo4j</td><td class="chk">✅ 有</td><td class="no">❌</td><td class="no">❌</td><td class="no">❌</td></tr>
+    <tr class="hl"><td><strong>多租户 RBAC</strong></td><td class="chk">✅ 4 级角色</td><td class="no">❌ 有限</td><td class="no">❌ 有限</td><td class="no">❌ 有限</td><td class="chk">✅ Workspace</td></tr>
+    <tr><td><strong>部署方式</strong></td><td class="chk">Docker/K8s/离线</td><td class="chk">Docker</td><td class="chk">Docker</td><td class="chk">Docker</td><td class="chk">Docker/Cloud</td></tr>
+    <tr class="hl"><td><strong>开源协议</strong></td><td class="chk">✅ MIT</td><td>Apache 2.0</td><td>Apache 2.0</td><td>GPLv3</td><td>Apache 2.0</td></tr>
+    <tr><td><strong>适用场景</strong></td><td><strong>企业全能</strong></td><td>重文档解析</td><td>工作流编排</td><td>最简上手</td><td>应用构建</td></tr>
+  </table>
+  <div class="deck-footer"><span class="mono">#comparison #ragflow #fastgpt #maxkb #dify</span><span class="slide-number" data-current="22" data-total="38"></span></div>
+  <aside class="notes">
+    <p>这一页给需要做选型对比的同学。我列了当前主流的五个开源 RAG 框架。</p>
+    <p>简单说：如果你只要最简单的知识库问答，MaxKB 最易上手。如果你需要可视化编排工作流，FastGPT 或 Dify 更合适。如果你处理的文档里大量是 PDF 表格，RAGFlow 的表格解析是一绝。</p>
+    <p>但如果你需要<strong>一整套完整的知识管理平台</strong>——包含 RAG 问答、Agent 推理、Wiki 自动生成、知识图谱、企业级权限、多 IM 集成——WeKnora 是目前综合能力最强的一个。而且 MIT 协议意味着你可以随意商用。</p>
+    <p>标注一下：Wiki 自动生成是 WeKnora 的<strong>独有功能</strong>，其他四个框架都没有。GraphRAG + Neo4j 的深度集成也只有 WeKnora 和 RAGFlow 做了。多租户 RBAC 这块，大部分框架只有简单的权限控制，WeKnora 有完整的四级角色矩阵加审计日志。</p>
+  </aside>
+</section>
+<!-- ═══════════════ PART 4: 技术架构 (24–29) ═══════════════ -->
+
+<!-- 24. System Architecture -->
+<section class="slide" data-title="系统架构总览">
+  <p class="kicker anim-fade-up" data-anim="fade-up">architecture · 1/4</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">四层架构：接入 → 服务 → 引擎 → 存储</h2>
+  <div class="arch mt-l anim-stagger-list" data-anim-target>
+    <div class="tier"><div class="tname">接入层</div>
+      <div class="cells c5"><div class="cell"><div class="ic">🖥️</div><h4>Web UI</h4></div>
+        <div class="cell"><div class="ic">🔌</div><h4>REST API</h4></div>
+        <div class="cell"><div class="ic">💬</div><h4>IM Bot</h4></div>
+        <div class="cell"><div class="ic">🧩</div><h4>Chrome 扩展</h4></div>
+        <div class="cell"><div class="ic">📱</div><h4>微信小程序</h4></div>
+      </div>
+    </div>
+    <div class="tier hl"><div class="tname">服务层</div>
+      <div class="cells"><div class="cell"><div class="ic">🧠</div><h4>RAG 引擎</h4><p>问答 + 检索</p></div>
+        <div class="cell"><div class="ic">🤖</div><h4>Agent 引擎</h4><p>ReAct + MCP</p></div>
+        <div class="cell"><div class="ic">📖</div><h4>Wiki 引擎</h4><p>自动知识库</p></div>
+        <div class="cell"><div class="ic">👥</div><h4>租户管理</h4><p>RBAC + 审计</p></div>
+      </div>
+    </div>
+    <div class="tier"><div class="tname">引擎层</div>
+      <div class="cells c5"><div class="cell"><div class="ic">📄</div><h4>文档解析</h4></div>
+        <div class="cell"><div class="ic">✂️</div><h4>智能分块</h4></div>
+        <div class="cell"><div class="ic">🔢</div><h4>Embedding</h4></div>
+        <div class="cell"><div class="ic">🔍</div><h4>混合检索</h4></div>
+        <div class="cell"><div class="ic">🔄</div><h4>Reranker</h4></div>
+      </div>
+    </div>
+    <div class="tier"><div class="tname">存储层</div>
+      <div class="cells"><div class="cell"><div class="ic">🐘</div><h4>PostgreSQL</h4><p>元数据+向量</p></div>
+        <div class="cell"><div class="ic">🔍</div><h4>ES/OS</h4><p>全文索引</p></div>
+        <div class="cell"><div class="ic">🕸️</div><h4>Neo4j</h4><p>知识图谱</p></div>
+        <div class="cell"><div class="ic">💾</div><h4>MinIO/S3</h4><p>对象存储</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#architecture #layered</span><span class="slide-number" data-current="23" data-total="38"></span></div>
+  <aside class="notes">
+    <p>架构总览——四层。接入层负责和用户交互，Web、API、IM、浏览器扩展、小程序五种方式。服务层是核心业务逻辑——RAG、Agent、Wiki 三大引擎加上租户管理、权限、安全。</p>
+    <p>引擎层是底层能力——文档解析、分块、向量化、检索、Reranker。存储层四个组件：PostgreSQL 存元数据和向量，ES/OpenSearch 负责倒排索引全文检索，Neo4j 存知识图谱，MinIO 或 S3 存原始文件和图片。</p>
+    <p>这套架构的好处是<strong>每一层都可以独立替换</strong>。比如你不想用 Neo4j，可以把知识图谱功能关掉；想用 Milvus 代替 pgvector，换一下配置就行。高内聚低耦合，标准的微服务设计。</p>
+  </aside>
+</section>
+
+<!-- 25. Document Pipeline -->
+<section class="slide" data-title="文档解析管线">
+  <p class="kicker anim-fade-up" data-anim="fade-up">architecture · 2/4</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">一份文档的"变形记"</h2>
+  <div class="steps mt-l anim-stagger-list" data-anim-target>
+    <div class="step"><div class="n">1</div><h4>格式识别</h4><p>自动检测文件类型<br>路由到对应解析器</p></div>
+    <div class="step"><div class="n">2</div><h4>内容提取</h4><p>PDF→文本·OCR·表格<br>Word→Markdown·图片</p></div>
+    <div class="step"><div class="n">3</div><h4>结构保留</h4><p>标题层级·表格结构<br>图片位置·列表嵌套</p></div>
+    <div class="step"><div class="n">4</div><h4>元数据标注</h4><p>来源·作者·时间戳<br>文件路径·标签</p></div>
+    <div class="step"><div class="n">5</div><h4>分块 & 向量化</h4><p>自适应分块<br>Embedding → 入库</p></div>
+  </div>
+  <div class="card card-accent mt-l anim-fade-up" data-anim="fade-up" style="padding:20px">
+    <div class="row" style="gap:16px;font-family:var(--font-mono);font-size:12px">
+      <span class="tag">PDF → pdf.js + OCR</span>
+      <span style="color:var(--text-3)">→</span>
+      <span class="tag">Word → mammoth/markdown</span>
+      <span style="color:var(--text-3)">→</span>
+      <span class="tag">Excel → xlsx + CSV</span>
+      <span style="color:var(--text-3)">→</span>
+      <span class="tag">PPT → pptx2md</span>
+      <span style="color:var(--text-3)">→</span>
+      <span class="tag">图片 → Tesseract OCR</span>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#document-pipeline #parsing</span><span class="slide-number" data-current="24" data-total="38"></span></div>
+  <aside class="notes">
+    <p>文档解析管线是 RAG 系统的第一道工序，也是最容易被忽视但最容易出问题的一环。一份 200 页的标书 PDF，里面正文、表格、图片混排——解析的好坏直接影响后续所有环节。</p>
+    <p>WeKnora 的处理流程是五步：先识别格式并路由到对应的解析器，然后提取内容——PDF 可能走 pdf.js 或者 OCR（扫描件），Word 走 mammoth 转 Markdown 保留格式。第三步保留文档结构——标题层级、表格结构、列表嵌套，这些上下文信息对后续分块很有帮助。第四步给每个片段打上元数据标签——来自哪个文件、谁上传的、什么时候上传的。第五步就是之前讲的自适应分块加向量化入库。</p>
+    <p>v0.6.1 开始，整个解析过程在 Langfuse 上有完整的<strong>时间线追踪</strong>——你能看到每个文档解析花了多少时间、在哪一步卡住了。这对排查问题特别有用。</p>
+  </aside>
+</section>
+
+
+
+<!-- 28. Agent ReAct Loop -->
+<section class="slide" data-title="Agent ReAct 推理循环">
+  <p class="kicker anim-fade-up" data-anim="fade-up">architecture · 3/4</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">Agent 的"思考—行动—观察"循环</h2>
+  <div class="grid g2 mt-l" style="align-items:start">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <p class="lede">这是一个<strong>自适应循环</strong>，直到 Agent 判断"信息足够了"才停止。</p>
+      <div class="stack mt-m" style="font-family:var(--font-mono);font-size:13px;line-height:2.2;color:var(--text-2)">
+        <div>🔁 <span style="color:var(--accent)">Loop Start</span></div>
+        <div>  ├ 🧠 <span style="color:var(--accent)">Thought</span> "我需要什么信息？"</div>
+        <div>  ├ 🎯 <span style="color:var(--accent-2)">Plan</span> "分 3 步：查内部文档→搜外部规范→对比"</div>
+        <div>  ├ 🔧 <span style="color:var(--accent-2)">Action</span> → 调用工具（检索/MCP/搜索）</div>
+        <div>  ├ 👁️ <span style="color:var(--accent-3)">Observe</span> → 解析工具返回的结果</div>
+        <div>  ├ ⚖️ <span style="color:var(--warn)">Judge</span> "信息够吗？质量够吗？"</div>
+        <div>  ├ ✅ 够了 → <span style="color:var(--good)">Final Answer</span></div>
+        <div>  └ 🔄 不够 → 回到 Loop Start</div>
+      </div>
+    </div>
+    <div class="card card-accent anim-fade-right" data-anim="fade-right" style="padding:24px">
+      <h4 style="font-family:var(--font-mono);color:var(--accent);margin-bottom:12px">📊 Langfuse 可追踪每一项</h4>
+      <div class="stack" style="font-size:13px;line-height:1.8;color:var(--text-2)">
+        <div>🔹 循环轮数 & 每轮耗时</div>
+        <div>🔹 每步 Token 消耗</div>
+        <div>🔹 工具调用的输入 / 输出</div>
+        <div>🔹 检索命中的文档 ID & 得分</div>
+        <div>🔹 Judge 的判断理由</div>
+        <div>🔹 最终回答的生成过程</div>
+      </div>
+      <div class="divider mt-m mb-m"></div>
+      <p class="dim" style="font-size:12px">💡 典型场景：3–5 轮循环 → 60–120 秒 → 1500–4000 Token</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#react-loop #agent #langfuse</span><span class="slide-number" data-current="25" data-total="38"></span></div>
+  <aside class="notes">
+    <p>这一页深入 Agent 的推理循环。之前在第 8 页讲了 ReAct 的概念，现在来看<strong>内部的决策流程</strong>。</p>
+    <p>Agent 进入一个循环，每一步做四件事：Think——想清楚我需要什么信息；Plan——制定一个获取信息的计划；Act——执行工具调用；Observe——看返回了什么结果；Judge——判断信息够不够、质量行不行。如果够了就输出最终答案，不够就再来一轮。</p>
+    <p>这个 Judge 环节很关键。Agent 不是"搜完就答"，而是<strong>带着批判性思维</strong>——"我找到的信息能完整回答用户的问题吗？来源可靠吗？"不够的话它会调整策略再搜。这是它和普通 RAG 本质上的不同。</p>
+    <p>右边展示的是 Langfuse 的追踪能力——循环的每一轮、每一步、每个工具调用的输入输出、Token 消耗，全部记录。这意味着<strong>Agent 的推理过程是透明的</strong>，不是黑盒子。你可以回溯任何一次对话，看 Agent 是怎么思考的、在哪一步出了错、为什么会给出这个答案。这对调试和信任都很重要。</p>
+  </aside>
+</section>
+
+<!-- 29. Knowledge Graph Construction -->
+<section class="slide" data-title="知识图谱构建流程">
+  <p class="kicker anim-fade-up" data-anim="fade-up">architecture · 4/4</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">从文档到知识图谱</h2>
+  <div class="steps mt-l anim-stagger-list" data-anim-target>
+    <div class="step"><div class="n">1</div><h4>实体抽取</h4><p>NER 识别文档中的<br>人名/组织/设备/标准</p></div>
+    <div class="step"><div class="n">2</div><h4>关系抽取</h4><p>识别实体间关系<br>"遵循""包含""依赖"</p></div>
+    <div class="step"><div class="n">3</div><h4>实体对齐</h4><p>合并同一实体的<br>不同表述（消歧）</p></div>
+    <div class="step"><div class="n">4</div><h4>图构建</h4><p>Neo4j 图数据库<br>节点 + 边 + 属性</p></div>
+    <div class="step"><div class="n">5</div><h4>GraphRAG 检索</h4><p>社区检测 → 摘要<br>间接关联发现</p></div>
+  </div>
+  <div class="card card-grad mt-l anim-fade-up" data-anim="fade-up" style="text-align:center;padding:20px">
+    <span class="mono">📄 文档 → 🏷️ 实体 & 关系 → 🕸️ Neo4j 图谱 → 🔍 GraphRAG 增强检索</span>
+  </div>
+  <div class="deck-footer"><span class="mono">#knowledge-graph #neo4j #graphrag</span><span class="slide-number" data-current="26" data-total="38"></span></div>
+  <aside class="notes">
+    <p>知识图谱的构建流程，这是 WeKnora 技术架构的最后一个核心引擎。</p>
+    <p>五步：实体抽取——从文档中识别出"谁、什么、哪个标准、哪台设备"；关系抽取——判断这些实体之间是什么关系，比如"A 设备遵循 B 标准"、"C 系统包含 D 组件"；实体对齐——把"IMO"和"国际海事组织"合并成同一个实体；然后写入 Neo4j 图数据库；最后在检索时用 GraphRAG 做社区检测，发现间接关联。</p>
+    <p>在我们的船舶模拟器案例里，这个能力特别有价值。比如文档中提到"导航雷达"和"GMDSS 遇险通信系统"——从文本内容看这两者没有关系，但知识图谱知道导航雷达是 GMDSS 的组成部分。这种<strong>间接关联</strong>是纯向量检索做不到的，在法规合规审查场景里能发现重要的隐性关联。案例部分会具体演示。</p>
+  </aside>
+</section>
+
+
+<!-- ═══════════════ PART 5: 部署实战 (30–36) ═══════════════ -->
+
+<!-- 30. Deployment Overview -->
+<section class="slide" data-title="部署方式总览">
+  <p class="kicker anim-fade-up" data-anim="fade-up">deployment · 1/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">四种部署模式，按需选择</h2>
+  <div class="grid g2 mt-l anim-stagger-list" data-anim-target style="gap:24px">
+    <div class="card card-accent" style="padding:32px">
+      <div style="font-size:48px">🐳</div>
+      <h3>Docker Compose</h3>
+      <p class="dim" style="font-size:14px;line-height:1.8">一条 <span class="mono">docker compose up -d</span> 搞定。<br>4 种 Profile 自由组合：默认 / neo4j / minio / langfuse / full。</p>
+      <span class="tag tag-good mt-s">✅ 推荐：90% 的部署场景</span>
+    </div>
+    <div class="card" style="padding:32px">
+      <div style="font-size:48px">☸️</div>
+      <h3>Kubernetes Helm</h3>
+      <p class="dim" style="font-size:14px;line-height:1.8">Helm Chart 一键部署到 K8s 集群。<br>适合已有 K8s 基础设施的团队，支持自动扩缩容。</p>
+      <span class="tag mt-s">生产环境 · 大规模</span>
+    </div>
+    <div class="card" style="padding:32px">
+      <div style="font-size:48px">📦</div>
+      <h3>离线私有化部署</h3>
+      <p class="dim" style="font-size:14px;line-height:1.8">完全断网环境运行。<br>数据 100% 不出企业，适用于军工、金融、政务场景。</p>
+      <span class="tag mt-s">高安全 · 合规</span>
+    </div>
+    <div class="card" style="padding:32px">
+      <div style="font-size:48px">☁️</div>
+      <h3>VPS 一键部署</h3>
+      <p class="dim" style="font-size:14px;line-height:1.8">部分云平台提供预配置模板。<br>适合快速体验和小团队起步，几分钟搞定。</p>
+      <span class="tag mt-s">快速起步 · 体验</span>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#deployment #docker #kubernetes</span><span class="slide-number" data-current="27" data-total="38"></span></div>
+  <aside class="notes">
+    <p>进入部署部分——如果你听完想去搭一套，这几页就是操作手册。</p>
+    <p>四种部署模式。最推荐 Docker Compose，90% 的场景用这个就够了。如果你们已经有 Kubernetes 集群，用 Helm Chart 更方便。如果你的环境完全断网——比如军工单位、政务内网——离线私有化部署也支持。另外有些 VPS 平台提供了一键模板，适合快速体验。</p>
+    <p>接下来几页我会逐一展开 Docker Compose 的细节、Profile 怎么选、初始化配置怎么填、硬件怎么配。</p>
+  </aside>
+</section>
+
+<!-- 31. Docker Compose -->
+<section class="slide" data-title="Docker Compose 部署详解">
+  <p class="kicker anim-fade-up" data-anim="fade-up">deployment · 2/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">Docker Compose：3 步启动</h2>
+  <div class="terminal mt-m anim-fade-up" data-anim="fade-up">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>terminal · bash</span></div>
+<pre><span class="cmt"># Step 1: 克隆项目</span>
+<span class="kw">git clone</span> https://github.com/Tencent/WeKnora.git
+<span class="kw">cd</span> WeKnora
+
+<span class="cmt"># Step 2: 配置环境变量</span>
+<span class="kw">cp</span> .env.example .env
+<span class="kw">vim</span> .env  <span class="cmt">← 填写 LLM API Key、数据库密码等</span>
+
+<span class="cmt"># Step 3: 启动服务</span>
+<span class="kw">docker compose</span> up -d                     <span class="cmt">← 核心服务 (默认)</span>
+<span class="kw">docker compose</span> --profile full up -d        <span class="cmt">← 全功能</span>
+<span class="kw">docker compose</span> --profile neo4j up -d       <span class="cmt">← 含知识图谱</span>
+
+<span class="cmt"># 访问</span>
+<span class="kw">open</span> http://localhost           <span class="cmt">← Web UI</span>
+<span class="kw">open</span> http://localhost:8080      <span class="cmt">← API</span>
+<span class="kw">open</span> http://localhost:3000      <span class="cmt">← Langfuse (若启用)</span></pre>
+  </div>
+  <div class="deck-footer"><span class="mono">#docker-compose #quickstart</span><span class="slide-number" data-current="28" data-total="38"></span></div>
+  <aside class="notes">
+    <p>Docker Compose 部署，这是我们最推荐的方式。三步走——</p>
+    <p>克隆项目、配置环境变量、启动服务。重点在 .env 文件的配置——你需要在这里填 LLM 的 API Key、数据库密码、存储路径等等。如果你是本地跑 Ollama，API 地址就填 localhost:11434。如果你用 OpenAI，就填 sk- 开头的 key。</p>
+    <p>启动命令有好几种组合，对应不同的 Profile。默认不加 profile 就是核心服务，加 --profile neo4j 就是带知识图谱，加 --profile full 就是全功能一把梭。下一页详细讲 Profile 怎么选。</p>
+    <p>启动之后三个地址：localhost 是 Web 前端、8080 是后端 API、3000 是 Langfuse 追踪面板。第一次访问 Web UI 会自动跳到初始化向导，下一页会讲。</p>
+  </aside>
+</section>
+
+<!-- 32. Docker Profiles -->
+<section class="slide" data-title="Docker Profile 配置">
+  <p class="kicker anim-fade-up" data-anim="fade-up">deployment · 3/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">4 种 Profile，按需组合</h2>
+  <table class="tbl mt-l anim-fade-up" data-anim="fade-up">
+    <tr><th>Profile</th><th>包含服务</th><th>额外资源</th><th>何时启用</th></tr>
+    <tr class="hl"><td><strong>(默认)</strong></td><td>API + Web + PostgreSQL + Redis + 文档解析</td><td>—</td><td>✅ 起步推荐，快速验证</td></tr>
+    <tr><td><strong>neo4j</strong></td><td>Neo4j 图数据库 + GraphRAG</td><td>+2GB RAM</td><td>需要知识图谱 & Wiki 模式</td></tr>
+    <tr><td><strong>minio</strong></td><td>MinIO 对象存储</td><td>+1GB RAM + 磁盘</td><td>需要 S3 兼容对象存储</td></tr>
+    <tr><td><strong>langfuse</strong></td><td>Langfuse 全链路追踪</td><td>+1.5GB RAM</td><td>需要调试 & 监控 Agent 行为</td></tr>
+    <tr class="hl"><td><strong>full</strong></td><td>= 以上全部</td><td>+4.5GB RAM 总计</td><td>全功能体验 / 正式环境</td></tr>
+  </table>
+  <div class="card card-grad mt-l anim-fade-up" data-anim="fade-up">
+    <p style="margin:0;font-size:14px">💡 <strong>建议</strong>：先用默认 profile 跑起来，确认没问题后再逐步加 neo4j 和 langfuse。</p>
+  </div>
+  <div class="deck-footer"><span class="mono">#docker-profiles #neo4j #langfuse</span><span class="slide-number" data-current="29" data-total="38"></span></div>
+  <aside class="notes">
+    <p>Profile 的选择很灵活——默认只启核心服务，内存占用最小，适合快速验证。需要知识图谱就加 neo4j，需要 S3 兼容的对象存储就加 minio，需要调试 Agent 的行为就加 langfuse。</p>
+    <p>full 是一把梭，全部起来。但注意 full 比默认多消耗约 4.5GB 内存，所以小机器需要掂量一下。我的建议是——先用默认跑通，确认基本功能 OK，再逐步加 profile 上去。不要上来就 full，出了问题不好排查。</p>
+  </aside>
+</section>
+
+<!-- 33. Initial Config Wizard -->
+<section class="slide" data-title="初始化配置向导">
+  <p class="kicker anim-fade-up" data-anim="fade-up">deployment · 4/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">首次访问：5 步初始化</h2>
+  <div class="steps mt-l anim-stagger-list" data-anim-target>
+    <div class="step"><div class="n">1</div><h4>LLM 模型</h4><p>配置大语言模型<br>本地 Ollama 或云端 API</p></div>
+    <div class="step"><div class="n">2</div><h4>Embedding</h4><p>选 Embedding 模型<br>BGE / GTE / Ollama</p></div>
+    <div class="step"><div class="n">3</div><h4>Reranker</h4><p>重排序模型<br>提升检索精度</p></div>
+    <div class="step"><div class="n">4</div><h4>多模态</h4><p>图片解析配置<br>OCR / 视觉模型</p></div>
+    <div class="step"><div class="n">5</div><h4>分块策略</h4><p>默认分块参数<br>后续可按知识库调优</p></div>
+  </div>
+  <div class="card card-accent mt-l tc anim-fade-up" data-anim="fade-up" style="padding:20px">
+    <p style="margin:0;font-size:14px">🎯 首次访问 Web UI → 自动跳转配置页 → 填完 5 步 → 进入主界面 → 开始上传文档</p>
+  </div>
+  <div class="deck-footer"><span class="mono">#initial-config #wizard</span><span class="slide-number" data-current="30" data-total="38"></span></div>
+  <aside class="notes">
+    <p>初始化向导是 v0.6.1 新加的，之前版本要手动编辑配置文件，现在可以直接在 Web UI 里完成。五步走完就能用了。</p>
+    <p>最重要的一步是选 LLM 模型——如果是演示环境，用 Ollama 跑本地模型就行，零成本。如果是正式环境，建议接 Claude 或 DeepSeek。Embedding 模型推荐 BGE-M3 或 GTE，中文场景表现都不错。Reranker 是可选的，但强烈建议加上——它能把检索精度从 80% 提到 95%，代价只是一点额外延迟。</p>
+    <p>分块策略这里先默认，后续可以对每个知识库单独调整。比如技术手册用句子级分块，FAQ 用短语级分块。</p>
+  </aside>
+</section>
+
+
+<!-- 35. Hardware Requirements -->
+<section class="slide" data-title="硬件要求 & 性能建议">
+  <p class="kicker anim-fade-up" data-anim="fade-up">deployment · 5/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">硬件不贵，选对就行</h2>
+  <table class="tbl mt-l anim-fade-up" data-anim="fade-up">
+    <tr><th>配置项</th><th>🥉 最低（体验）</th><th>🥈 推荐（小团队）</th><th>🥇 生产（企业级）</th></tr>
+    <tr><td><strong>CPU</strong></td><td>8 核</td><td>16 核</td><td>32 核+</td></tr>
+    <tr><td><strong>内存</strong></td><td>16 GB</td><td>32 GB</td><td>64 GB+</td></tr>
+    <tr><td><strong>存储</strong></td><td>200 GB SSD</td><td>500 GB SSD</td><td>1 TB+ NVMe SSD</td></tr>
+    <tr><td><strong>GPU</strong></td><td>—</td><td>可选 (T4 16GB)</td><td>推荐 (A10/A100)</td></tr>
+    <tr><td><strong>网络</strong></td><td>任意</td><td>100 Mbps+</td><td>1 Gbps+ 内网</td></tr>
+  </table>
+  <div class="grid g3 mt-l anim-stagger-list" data-anim-target>
+    <div class="card card-accent" style="padding:18px">
+      <h4>💡 GPU 加速什么？</h4>
+      <p class="dim" style="font-size:13px">本地 LLM 推理 · Embedding 计算 · OCR 识别 · Reranker 重排序。不用 GPU 也能跑，但有 GPU 显著更快。</p>
+    </div>
+    <div class="card card-accent" style="padding:18px">
+      <h4>📐 容量估算</h4>
+      <p class="dim" style="font-size:13px">1 万份文档（平均 5MB/份）≈ 50GB 原始 + 10GB 向量 + 5GB 图谱 ≈ <strong>~70GB</strong></p>
+    </div>
+    <div class="card card-accent" style="padding:18px">
+      <h4>⚡ 性能基线</h4>
+      <p class="dim" style="font-size:13px">推荐配置下：文档解析 ~2s/页 · 向量检索 &lt;200ms · RAG 问答 ~3-8s · Agent 推理 ~30-90s</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#hardware #performance #gpu</span><span class="slide-number" data-current="31" data-total="38"></span></div>
+  <aside class="notes">
+    <p>硬件选型这页供参考。最低配置 8 核 16GB 就能跑起来——一台中等配置的开发机就够了。小团队推荐 16 核 32GB，加上 500GB SSD，选配一张 T4 GPU。企业级就上 32 核 64GB 加 A10 或 A100。</p>
+    <p>GPU 不是必须的——如果你用云端 API（比如 Claude、DeepSeek），推理在云端，本地不需要 GPU。但如果你用 Ollama 跑本地模型，或者需要大量 OCR/Embedding 计算，GPU 会显著加速。</p>
+    <p>容量估算给大家一个参考——1 万份平均 5MB 的文档，存储大概需要 70GB。如果你的文档里有大量图片和扫描件，还需要额外算 OCR 缓存的空间。</p>
+  </aside>
+</section>
+
+<!-- ═══════════════ PART 6: 案例讲解 — 虚拟仿真行业 · 船舶模拟器 (37–43) ═══════════════ -->
+
+
+<!-- 产品线总览：四线合一 -->
+<section class="slide" data-title="产品线总览">
+  <p class="kicker anim-fade-up" data-anim="fade-up">case study · 1/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">四条产品线 · 一个知识平台</h2>
+  <div class="grid g2 mt-m anim-stagger-list" data-anim-target style="gap:16px">
+    <div class="card card-accent" style="padding:20px 22px">
+      <h4>① 售前方案知识库</h4>
+      <p class="dim2" style="font-size:12px;line-height:1.7">历史方案按<strong>船型×吨位×场景×客户行业</strong>四维标签入库。RAG 检索相似方案自动生成初版，一键调取技术白皮书与竞品对比。</p>
+    </div>
+    <div class="card card-accent-2" style="padding:20px 22px">
+      <h4>② 招标文件智能分析</h4>
+      <p class="dim2" style="font-size:12px;line-height:1.7">Agent 自动解析招标文件，<strong>逐章节提取</strong>技术参数、商务资质、评分标准、废标条款，生成应标 Checklist + 风险预警。</p>
+    </div>
+    <div class="card" style="padding:20px 22px">
+      <h4>③ 投标文件知识库</h4>
+      <p class="dim2" style="font-size:12px;line-height:1.7">历史标书按<strong>技术卷/商务卷/报价卷</strong>分拆入库。资质智能匹配、应标策略沉淀、商务合规审查，语义检索复用。</p>
+    </div>
+    <div class="card card-accent-3" style="padding:20px 22px">
+      <h4>④ 船舶模拟器行业知识库</h4>
+      <p class="dim2" style="font-size:12px;line-height:1.7"><strong>Wiki 模式</strong>自动构建：IMO/STCW/SOLAS 规范库 · CCS/DNV/ABS 船级社标准 · 船型参数库 · 航海知识图谱。</p>
+    </div>
+  </div>
+  <p class="lede mt-m tc anim-fade-up" data-anim="fade-up" style="font-size:15px">从<strong>售前→招标→投标→行业知识</strong>全流程打通，统一平台管理。</p>
+  <div class="deck-footer"><span class="mono">#product-lines #overview</span><span class="slide-number" data-current="32" data-total="38"></span></div>
+  <aside class="notes">
+    <p>这一页把四条产品线合并在一起展示。从售前方案、招标分析、投标文件到行业知识，四线贯穿虚拟仿真公司的完整业务流。</p>
+    <p>售前方案库让历史方案成为新方案的素材库，招标分析让 Agent 逐章节解读标书并给出 Checklist，投标文件库实现历史标书的语义检索和资质匹配，行业知识库利用 Wiki 模式自动构建规范关联和知识图谱。四条线共享一个 WeKnora 平台，统一管理、统一检索。</p>
+  </aside>
+</section>
+
+<!-- 问答案例 ① -->
+<section class="slide" data-title="问答案例①">
+  <p class="kicker anim-fade-up" data-anim="fade-up">case study · 2/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">问答案例 · 知识库检索（一）</h2>
+  <div class="row mt-s anim-fade-up" data-anim="fade-up" style="justify-content:center;align-items:flex-start;gap:18px;height:72%">
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/界面查询.jpg" alt="界面查询" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">界面查询</p>
+    </div>
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/模块检索.jpg" alt="模块检索" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">模块检索</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#qa-demo</span><span class="slide-number" data-current="33" data-total="38"></span></div>
+  <aside class="notes"><p>问答案例第一页，展示界面查询和模块检索的实际效果。图片完整显示，不裁剪。</p></aside>
+</section>
+
+<!-- 问答案例 ② -->
+<section class="slide" data-title="问答案例②">
+  <p class="kicker anim-fade-up" data-anim="fade-up">case study · 3/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">问答案例 · 知识库检索（二）</h2>
+  <div class="row mt-s anim-fade-up" data-anim="fade-up" style="justify-content:center;align-items:flex-start;gap:18px;height:72%">
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/设备查询.jpg" alt="设备查询" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">设备查询</p>
+    </div>
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/章节生成.jpg" alt="章节生成" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">章节生成</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#qa-demo</span><span class="slide-number" data-current="34" data-total="38"></span></div>
+  <aside class="notes"><p>问答案例第二页，展示设备查询和章节生成的效果。</p></aside>
+</section>
+
+<!-- 问答案例 ③ -->
+<section class="slide" data-title="问答案例③">
+  <p class="kicker anim-fade-up" data-anim="fade-up">case study · 4/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">问答案例 · 知识库生成</h2>
+  <div class="row mt-s anim-fade-up" data-anim="fade-up" style="justify-content:center;align-items:flex-start;gap:18px;height:72%">
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/章节生成2.jpg" alt="章节生成2" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">章节生成</p>
+    </div>
+    <div class="card" style="padding:6px;text-align:center;flex:1;display:flex;flex-direction:column;height:100%">
+      <img src="images/知识库文档.jpg" alt="知识库文档" style="width:100%;height:100%;border-radius:8px;object-fit:contain">
+      <p class="dim2" style="font-size:11px;margin:4px 0 0">知识库文档</p>
+    </div>
+  </div>
+  <div class="deck-footer"><span class="mono">#qa-demo</span><span class="slide-number" data-current="35" data-total="38"></span></div>
+  <aside class="notes"><p>问答案例第三页，展示章节生成和知识库文档管理效果。</p></aside>
+</section>
+
+<!-- ROI Summary -->
+<section class="slide" data-title="综合效果 & ROI">
+  <p class="kicker anim-fade-up" data-anim="fade-up">case study · 5/5</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">五条产品线，一个平台</h2>
+  <table class="tbl mt-l anim-fade-up" data-anim="fade-up">
+    <tr><th>产品线</th><th>知识库类型</th><th>核心能力</th></tr>
+    <tr class="hl"><td>① 售前方案</td><td>文档库 + RAG</td><td>四维标签 · 语义检索 · 自动生成初稿</td></tr>
+    <tr><td>② 招标文件分析</td><td>文档库 + Agent</td><td>结构化提取 · Checklist · 废标预警</td></tr>
+    <tr class="hl"><td>③ 投标文件</td><td>文档库 + RAG</td><td>三卷分离 · 资质匹配 · 应标策略</td></tr>
+    <tr><td>④ 项目报价</td><td>FAQ + MCP 增强</td><td>四维成本模型 · 历史价格分析 · MCP 实时</td></tr>
+    <tr class="hl"><td>⑤ 行业知识</td><td>Wiki + 知识图谱</td><td>Wiki 自动生成 · GraphRAG · 规范关联</td></tr>
+  </table>
+  <p class="lede mt-l tc anim-fade-up" data-anim="fade-up" style="color:var(--accent)">10 年的行业经验，终于从"人脑独享"变成了<strong>"企业共有"</strong>。</p>
+  <div class="deck-footer"><span class="mono">#roi #summary #case-study</span><span class="slide-number" data-current="36" data-total="38"></span></div>
+  <aside class="notes">
+    <p>案例的最后一页，五条产品线，一个统一平台。可以看到，WeKnora 帮助这家虚拟仿真公司把售前、招标、投标、报价、行业知识五个环节全部打通。</p>
+    <p>最重要的收获是——<strong>10 年的行业经验终于从"人脑独享"变成了"企业共有"</strong>。一个做了 10 年船舶模拟器的专家离职，带走的不再是公司的全部知识资产。这些知识已经沉淀在 WeKnora 里，可以被检索、被问答、被 Agent 推理、被新员工继承。</p>
+    <p>新人上手不再需要漫长的时间，不是因为他变聪明了，而是因为——<strong>他有了一个 24 小时在线、什么都懂、不会离职的"老专家"</strong>。这就是知识库平台的终极价值。好，案例讲完了，我们进入最后的总结。</p>
+  </aside>
+</section>
+
+
+<!-- ═══════════════ PART 7: 收尾 (44–46) ═══════════════ -->
+
+<!-- 44. Summary -->
+<section class="slide" data-title="总结 & 核心价值">
+  <p class="kicker anim-fade-up" data-anim="fade-up">// takeaways</p>
+  <h2 class="h2 anim-fade-up" data-anim="fade-up">四件事带回去</h2>
+  <div class="grid g2 mt-l" style="align-items:start;gap:28px">
+    <div class="anim-fade-left" data-anim="fade-left">
+      <div class="card card-accent" style="padding:28px">
+        <h3>1 · 三个引擎，一个平台</h3>
+        <p class="dim">RAG 问答 + ReAct Agent + Wiki 模式——不只是搜索工具，而是<strong>完整的企业知识大脑</strong>。</p>
+      </div>
+      <div class="card card-accent-2 mt-m" style="padding:28px">
+        <h3>2 · 开放生态，不锁定</h3>
+        <p class="dim">20+ LLM、8+ 向量库、7 种 IM、MCP 无限扩展。每层都可替换，<strong>没有任何厂商锁定</strong>。</p>
+      </div>
+    </div>
+    <div class="anim-fade-right" data-anim="fade-right">
+      <div class="card card-accent-3" style="padding:28px">
+        <h3>3 · 企业级就绪</h3>
+        <p class="dim">多租户 RBAC · AES-256 加密 · Langfuse 追踪 · 离线部署——<strong>不是玩具，是生产级平台</strong>。</p>
+      </div>
+      <div class="card mt-m" style="padding:28px;border-left:3px solid var(--good)">
+        <h3>4 · MIT 协议，放心用</h3>
+        <p class="dim">完全开源 · 可商用 · 可私有化 · 可定制——<strong>没有任何 License 陷阱</strong>。</p>
+      </div>
+    </div>
+  </div>
+  <p class="lede mt-l tc anim-fade-up" data-anim="fade-up">WeKnora 不是"又一个 RAG 框架"——它是把<strong>检索、推理、知识沉淀</strong>三件事打通的平台。</p>
+  <div class="deck-footer"><span class="mono">#summary #takeaways</span><span class="slide-number" data-current="37" data-total="38"></span></div>
+  <aside class="notes">
+    <p>最后总结四件事，帮大家记住今天的核心信息。</p>
+    <p>第一，WeKnora 不是单一工具，是<strong>三个引擎打通的平台</strong>——RAG 问答处理日常检索，Agent 处理复杂推理，Wiki 自动沉淀知识。这三件事单独做都不难，但揉在一起形成一个闭环，就很不一样了。</p>
+    <p>第二，开放生态。你完全可以在每一层选择最适合自己的方案——用 Claude 还是 Ollama、用 pgvector 还是 Milvus、接飞书还是钉钉——没有厂商锁定。</p>
+    <p>第三，企业级就绪。多租户权限、加密、审计追踪、离线部署——这些都是真正企业落地必须的东西，而不是 Demo 好看的表面功能。</p>
+    <p>第四，最重要——<strong>MIT 协议</strong>。这意味着你可以把它打包进你的商业产品，不需要开源你自己的代码。完全是"放心用"的状态。</p>
+    <p>好，我们来看一下资源链接，然后进入 Q&A。</p>
+  </aside>
+</section>
+
+<!-- Q&A -->
+<section class="slide center tc" data-title="Q&A">
+  <div data-fx="particle-burst" style="position:absolute;inset:0;pointer-events:none;z-index:0"></div>
+  <div>
+    <div class="mono anim-fade-up" data-anim="fade-up" style="font-size:140px;color:var(--accent);font-weight:900;letter-spacing:-.05em;line-height:1">?</div>
+    <h2 class="h2 anim-fade-up" data-anim="fade-up">Questions &amp; Answers</h2>
+    <p class="lede anim-fade-up" data-anim="fade-up" style="margin:16px auto;max-width:40ch">感谢聆听！欢迎交流——技术细节、落地经验、或者你们遇到的任何知识管理挑战。</p>
+    <div class="row mt-l anim-fade-up" data-anim="fade-up" style="justify-content:center;gap:16px">
+      <span class="tag tag-accent">🐙 github.com/Tencent/WeKnora</span>
+      <span class="tag tag-accent">🌐 weknora.weixin.qq.com</span>
+    </div>
+    <p class="dim mt-l anim-fade-up" data-anim="fade-up" style="font-size:16px">让文档会思考 · WeKnora</p>
+  </div>
+  <div class="deck-footer"><span class="mono">#qanda #thanks</span><span class="slide-number" data-current="38" data-total="38"></span></div>
+  <aside class="notes">
+    <p>好了，今天的内容到这里。我们从"为什么需要知识库"开始，到 RAG 的概念科普，到 WeKnora 的三大引擎和生态全景，再到技术架构和部署实战，最后用一个虚拟仿真行业的五产品线案例收尾。</p>
+    <p>现在进入 Q&A 环节——任何问题都可以问。技术细节、部署踩坑、跟其他框架的对比、或者是你们自己团队的知识管理痛点想要讨教方案。我都很乐意聊。</p>
+    <p>最后送大家一句话：<strong>AI 时代，企业的核心竞争力不只有人才，还有能把人才的知识留下来、用起来的能力。</strong>WeKnora 帮你们把这件事做好。谢谢大家！</p>
+  </aside>
+</section>
+
+</div>
+<script src="assets/runtime.js"></script>
+<script src="assets/animations/fx-runtime.js"></script>
+</body>
+</html>
